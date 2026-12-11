@@ -1,0 +1,52 @@
+name: Build Pearly Tracking iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Prepare www folder & Generate iOS Project
+        run: |
+          mkdir -p www
+          cp index.html style.css app.js www/
+          npm install
+          npm install @capacitor/ios@^8.0.0
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Compile Unsigned iOS App
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ios-build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package PearlyTracking.ipa
+        run: |
+          mkdir -p Payload
+          cp -R ios-build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r PearlyTracking.ipa Payload
+
+      - name: Upload PearlyTracking.ipa
+        uses: actions/upload-artifact@v7
+        with:
+          path: PearlyTracking.ipa
+          archive: false
+          if-no-files-found: error

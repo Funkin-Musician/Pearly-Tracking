@@ -1,0 +1,9 @@
+{
+  "appId": "com.pearlytracking.app",
+  "appName": "Pearly Tracking",
+  "webDir": "www",
+  "backgroundColor": "#0e3528",
+  "server": {
+    "androidScheme": "https"
+  }
+}

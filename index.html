@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e3528" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Pearly Tracking — Personal Wallet & Banking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+  <!-- LOCAL FILE PROTOCOL WARNING BANNER (ONLY SHOWN IF OPENED VIA file://) -->
+  <div id="protocol-banner" class="protocol-banner hidden">
+    <span>
+      <strong>Local Server Needed:</strong> Firebase Login &amp; Google Sign-In do not work on <code>file:///</code> URLs.
+      Double-click <code>START_PEARLY.bat</code> or run <code>python -m http.server 8000</code> and open <code>http://localhost:8000</code>.
+    </span>
+  </div>
+
+  <!-- 1. INITIAL INTERACTIVE PEARL LOADER -->
+  <section id="entry-loader" class="loader-screen">
+    <div class="loader-content">
+      <div class="brand-pill">PEARLY TRACKING</div>
+
+      <button id="entry-pearl-btn" type="button" class="pearl-shell" aria-label="Click pearl to fill and enter">
+        <div class="pearl-ring"></div>
+        <div class="pearl-gloss"></div>
+        <div id="entry-water" class="pearl-water">
+          <svg class="wave-svg wave-back" viewBox="0 0 240 24" preserveAspectRatio="none">
+            <path d="M0,14 C35,24 65,4 100,14 C135,24 165,4 200,14 C220,20 230,10 240,14 L240,24 L0,24 Z" />
+          </svg>
+          <svg class="wave-svg wave-front" viewBox="0 0 240 24" preserveAspectRatio="none">
+            <path d="M0,12 C30,22 60,2 90,12 C120,22 150,2 180,12 C210,22 240,2 240,12 L240,24 L0,24 Z" />
+          </svg>
+        </div>
+        <span id="entry-percent" class="pearl-percent">Tap</span>
+      </button>
+
+      <p id="entry-status" class="loader-hint">Click the pearl to begin</p>
+    </div>
+  </section>
+
+  <!-- REUSABLE PAGE-TRANSITION PEARL OVERLAY -->
+  <div id="transition-overlay" class="transition-overlay hidden" aria-hidden="true">
+    <div class="pearl-shell pearl-small">
+      <div class="pearl-gloss"></div>
+      <div id="trans-water" class="pearl-water">
+        <svg class="wave-svg wave-front" viewBox="0 0 240 24" preserveAspectRatio="none">
+          <path d="M0,12 C30,22 60,2 90,12 C120,22 150,2 180,12 C210,22 240,2 240,12 L240,24 L0,24 Z" />
+        </svg>
+      </div>
+    </div>
+    <p id="trans-label" class="trans-label">Preparing your workspace...</p>
+  </div>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main id="app-container" class="hidden">
+
+    <!-- 2. WELCOME / INTRO SCREEN -->
+    <section id="view-welcome" class="view auth-view">
+      <div class="welcome-shell">
+        <div class="welcome-left">
+          <div class="logo-mark">
+            <span class="logo-pearl"></span>
+            <span class="logo-text">Pearly Tracking</span>
+          </div>
+
+          <span class="eyebrow-tag">CLOUD-SYNCED PERSONAL BANKING</span>
+          <h1>Welcome to Pearly Banking</h1>
+          <p class="subtitle">
+            Track your spending, organize your bank ledgers, and keep your accounts synced securely across devices.
+          </p>
+
+          <div class="welcome-highlights">
+            <div class="highlight-item">
+              <span class="check-badge">&#10003;</span>
+              <span>Cloud-backed account &amp; multi-bank ledger vault</span>
+            </div>
+            <div class="highlight-item">
+              <span class="check-badge">&#10003;</span>
+              <span>Instant income, expense &amp; category clarity</span>
+            </div>
+            <div class="highlight-item">
+              <span class="check-badge">&#10003;</span>
+              <span>Real Google Sign-In &amp; automatic session memory</span>
+            </div>
+          </div>
+
+          <div class="action-stack">
+            <button id="btn-go-register" type="button" class="btn btn-primary btn-lg">Create Account</button>
+            <button id="btn-go-login" type="button" class="btn btn-outline btn-lg">Login to Existing Account</button>
+          </div>
+        </div>
+
+        <div class="welcome-preview">
+          <div class="preview-card-dark">
+            <span class="preview-label">PEARLY VAULT PREVIEW</span>
+            <strong class="preview-balance">LKR 248,500</strong>
+            <div class="preview-pills">
+              <span>+42,000 Income</span>
+              <span>-13,500 Spent</span>
+            </div>
+          </div>
+          <div class="preview-mini-grid">
+            <div class="preview-mini-card">
+              <span>Primary Bank</span>
+              <strong>LKR 195,000</strong>
+            </div>
+            <div class="preview-mini-card accent">
+              <span>Daily Wallet</span>
+              <strong>LKR 53,500</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LOGIN SCREEN -->
+    <section id="view-login" class="view auth-view hidden">
+      <div class="auth-card">
+        <button type="button" class="back-link" data-nav="welcome">&larr; Back</button>
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Sign in to unlock your synced Pearly Tracking vault.</p>
+
+        <button id="btn-login-google" type="button" class="btn btn-google">
+          <span class="google-g">G</span>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="divider"><span>or sign in with email</span></div>
+
+        <form id="login-form" class="form-stack">
+          <div class="field">
+            <label for="login-email">Email Address</label>
+            <input id="login-email" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" placeholder="Enter your password" required />
+          </div>
+          <button id="btn-login-submit" type="submit" class="btn btn-primary">Login</button>
+        </form>
+
+        <p class="switch-text">
+          New to Pearly Tracking?
+          <button id="link-to-register" type="button" class="text-btn">Register here</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. MULTI-STEP REGISTRATION & ONBOARDING -->
+    <section id="view-register" class="view auth-view hidden">
+      <div class="auth-card wizard-card">
+        <div class="wizard-header">
+          <button id="btn-exit-register" type="button" class="back-link">&larr; Exit</button>
+          <span id="reg-step-text" class="step-badge">Step 1 of 6</span>
+        </div>
+
+        <div class="progress-track">
+          <div id="reg-progress-fill" class="progress-fill" style="width: 16.66%;"></div>
+        </div>
+
+        <!-- Step 1: Account & Google Sign-Up -->
+        <div id="reg-step-1" class="wizard-step">
+          <h2>Create Your Account</h2>
+          <p class="subtitle">Link your Google account or register with an email and password.</p>
+
+          <button id="btn-reg-google" type="button" class="btn btn-google">
+            <span class="google-g">G</span>
+            <span>Sign up with Google</span>
+          </button>
+
+          <div id="google-linked-banner" class="linked-banner hidden">
+            <span>Google account connected: <strong id="google-linked-email"></strong></span>
+          </div>
+
+          <div id="reg-manual-divider" class="divider"><span>or fill in manually</span></div>
+
+          <div class="form-stack">
+            <div class="field">
+              <label for="reg-name">Full Name</label>
+              <input id="reg-name" type="text" placeholder="e.g. Geviru Siriwardana" />
+            </div>
+            <div class="field">
+              <label for="reg-email">Email Address</label>
+              <input id="reg-email" type="email" placeholder="you@example.com" />
+            </div>
+            <div id="reg-password-field" class="field">
+              <label for="reg-password">Password</label>
+              <input id="reg-password" type="password" placeholder="Create a password (min 6 chars)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Yearly Income -->
+        <div id="reg-step-2" class="wizard-step hidden">
+          <h2>Yearly Income</h2>
+          <p class="subtitle">Helps Pearly Tracking calibrate your savings targets and spending pace.</p>
+
+          <div class="form-stack">
+            <div class="field">
+              <label for="reg-currency">Preferred Currency</label>
+              <select id="reg-currency">
+                <option value="LKR">LKR — Sri Lankan Rupee</option>
+                <option value="USD">USD — US Dollar</option>
+                <option value="EUR">EUR — Euro</option>
+                <option value="GBP">GBP — British Pound</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reg-income">Estimated Yearly Income</label>
+              <input id="reg-income" type="text" inputmode="numeric" class="comma-input" placeholder="e.g. 1,200,000" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Location -->
+        <div id="reg-step-3" class="wizard-step hidden">
+          <h2>Your Location</h2>
+          <p class="subtitle">Used to localize regional banking formats and ledger defaults.</p>
+
+          <div class="form-stack">
+            <div class="field">
+              <label for="reg-country">Country</label>
+              <input id="reg-country" type="text" placeholder="e.g. Sri Lanka" />
+            </div>
+            <div class="field">
+              <label for="reg-city">City / Town</label>
+              <input id="reg-city" type="text" placeholder="e.g. Colombo" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Phone Authentication -->
+        <div id="reg-step-4" class="wizard-step hidden">
+          <h2>Phone Verification</h2>
+          <p class="subtitle">Verify a mobile number to attach to your Pearly account profile.</p>
+
+          <div class="form-stack">
+            <div class="field">
+              <label for="reg-phone">Phone Number</label>
+              <div class="inline-group">
+                <input id="reg-phone" type="tel" placeholder="+94 77 123 4567" />
+                <button id="btn-send-otp" type="button" class="btn btn-secondary">Send Code</button>
+              </div>
+            </div>
+
+            <div id="otp-section" class="field hidden">
+              <label for="reg-otp">Verification Code</label>
+              <input id="reg-otp" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" />
+              <small id="otp-hint" class="hint-text"></small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Service Options -->
+        <div id="reg-step-5" class="wizard-step hidden">
+          <h2>Choose Your Services</h2>
+          <p class="subtitle">Select the tools you want active in your dashboard.</p>
+
+          <div class="service-grid">
+            <label class="service-card">
+              <input type="checkbox" name="services" value="Daily Wallet" checked />
+              <div class="service-body">
+                <strong>Daily Wallet</strong>
+                <span>Track everyday cash and card spending.</span>
+              </div>
+            </label>
+
+            <label class="service-card">
+              <input type="checkbox" name="services" value="Bank Ledgers" checked />
+              <div class="service-body">
+                <strong>Bank Ledgers</strong>
+                <span>Organize balances across multiple accounts.</span>
+              </div>
+            </label>
+
+            <label class="service-card">
+              <input type="checkbox" name="services" value="Savings Vault" />
+              <div class="service-body">
+                <strong>Savings Vault</strong>
+                <span>Set aside targets for future goals.</span>
+              </div>
+            </label>
+
+            <label class="service-card">
+              <input type="checkbox" name="services" value="Spending Insights" />
+              <div class="service-body">
+                <strong>Spending Insights</strong>
+                <span>Visual breakdown of monthly categories.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 6: Initial Bank Ledger Setup -->
+        <div id="reg-step-6" class="wizard-step hidden">
+          <h2>Initial Bank Ledger</h2>
+          <p class="subtitle">Set up your first bank ledger so your starting balance is stored in the cloud.</p>
+
+          <div class="form-stack">
+            <div class="field">
+              <label for="reg-bank-name">Bank or Wallet Name</label>
+              <input id="reg-bank-name" type="text" placeholder="e.g. Sampath Bank / Cash Wallet" />
+            </div>
+            <div class="field">
+              <label for="reg-bank-type">Account Type</label>
+              <select id="reg-bank-type">
+                <option value="Savings Account">Savings Account</option>
+                <option value="Checking Account">Checking Account</option>
+                <option value="Cash Wallet">Cash Wallet</option>
+                <option value="Digital Wallet">Digital Wallet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reg-bank-balance">Starting Balance</label>
+              <input id="reg-bank-balance" type="text" inputmode="numeric" class="comma-input" placeholder="e.g. 50,000" />
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-footer">
+          <button id="btn-reg-back" type="button" class="btn btn-outline hidden">Back</button>
+          <button id="btn-reg-next" type="button" class="btn btn-primary">Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MAIN DASHBOARD -->
+    <section id="view-dashboard" class="view dashboard-view hidden">
+      <header class="topbar">
+        <div class="logo-mark">
+          <span class="logo-pearl"></span>
+          <span class="logo-text">Pearly Tracking</span>
+        </div>
+
+        <nav class="nav-tabs">
+          <button type="button" class="nav-tab active" data-tab="overview">Overview</button>
+          <button type="button" class="nav-tab" data-tab="ledgers">Bank Ledgers</button>
+          <button type="button" class="nav-tab" data-tab="profile">Profile</button>
+        </nav>
+
+        <div class="topbar-right">
+          <span id="sync-status" class="sync-pill">
+            <span class="sync-dot"></span>
+            <span id="sync-text">Cloud Synced</span>
+          </span>
+          <span id="dash-user-name" class="user-chip">User</span>
+          <button id="btn-logout" type="button" class="btn btn-small btn-outline">Logout</button>
+        </div>
+      </header>
+
+      <div class="dashboard-body">
+
+        <!-- TAB: OVERVIEW -->
+        <div id="tab-overview" class="tab-panel">
+          <div class="hero-balance-card">
+            <div>
+              <span class="balance-label">Total Net Balance</span>
+              <h2 id="dash-total-balance" class="balance-amount">LKR 0</h2>
+              <p class="balance-sub">
+                Yearly Income Target: <strong id="dash-yearly-income">LKR 0</strong>
+              </p>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-box">
+                <span>Total Income</span>
+                <strong id="dash-total-income" class="text-yellow">+0</strong>
+              </div>
+              <div class="stat-box">
+                <span>Total Spent</span>
+                <strong id="dash-total-expense" class="text-white">-0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Add Transaction Form -->
+            <div class="panel">
+              <h3>Record Transaction</h3>
+              <form id="tx-form" class="form-stack">
+                <div class="two-col">
+                  <div class="field">
+                    <label for="tx-type">Type</label>
+                    <select id="tx-type">
+                      <option value="expense">Expense</option>
+                      <option value="income">Income</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="tx-ledger">Ledger</label>
+                    <select id="tx-ledger"></select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="tx-title">Description</label>
+                  <input id="tx-title" type="text" placeholder="e.g. Iced Coffee, Freelance Pay" required />
+                </div>
+
+                <div class="two-col">
+                  <div class="field">
+                    <label for="tx-category">Category</label>
+                    <select id="tx-category">
+                      <option value="Food & Drinks">Food &amp; Drinks</option>
+                      <option value="Transport">Transport</option>
+                      <option value="Shopping">Shopping</option>
+                      <option value="Bills & Reload">Bills &amp; Reload</option>
+                      <option value="Income / Salary">Income / Salary</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="tx-amount">Amount</label>
+                    <input id="tx-amount" type="text" inputmode="numeric" class="comma-input" placeholder="e.g. 2,500" required />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Add Entry</button>
+              </form>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Recent Activity</h3>
+                <select id="tx-filter" class="filter-select">
+                  <option value="all">All Entries</option>
+                  <option value="income">Income Only</option>
+                  <option value="expense">Expenses Only</option>
+                </select>
+              </div>
+              <ul id="tx-list" class="tx-list"></ul>
+            </div>
+          </div>
+
+          <!-- Category Spending Breakdown -->
+          <div class="panel">
+            <h3>Spending Breakdown</h3>
+            <div id="category-bars" class="category-bars"></div>
+          </div>
+        </div>
+
+        <!-- TAB: BANK LEDGERS -->
+        <div id="tab-ledgers" class="tab-panel hidden">
+          <div class="panel">
+            <h3>Your Bank Ledgers</h3>
+            <div id="ledgers-grid" class="ledgers-grid"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Add Another Ledger</h3>
+            <form id="ledger-form" class="form-row">
+              <input id="new-ledger-name" type="text" placeholder="Bank or Wallet Name" required />
+              <select id="new-ledger-type">
+                <option value="Savings Account">Savings Account</option>
+                <option value="Checking Account">Checking Account</option>
+                <option value="Cash Wallet">Cash Wallet</option>
+                <option value="Digital Wallet">Digital Wallet</option>
+              </select>
+              <input id="new-ledger-balance" type="text" inputmode="numeric" class="comma-input" placeholder="Initial Balance" required />
+              <button type="submit" class="btn btn-primary">Add Ledger</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB: PROFILE -->
+        <div id="tab-profile" class="tab-panel hidden">
+          <div class="panel profile-panel">
+            <h3>Account Profile</h3>
+            <div id="profile-details" class="profile-grid"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

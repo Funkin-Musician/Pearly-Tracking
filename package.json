@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pearly Tracking personal wallet and banking app",
   "dependencies": {
+    "@capacitor-firebase/authentication": "^8.7.0",
     "@capacitor/android": "^8.0.0",
     "@capacitor/core": "^8.0.0"
   },

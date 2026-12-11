@@ -10,6 +10,7 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithCredential,
   onAuthStateChanged,
   updateProfile,
   signOut
@@ -299,18 +300,34 @@ function startOnboardingForGoogleUser(firebaseUser) {
   document.getElementById("google-linked-banner").classList.remove("hidden");
 }
 
-function isRunningInAndroidApk() {
-  return Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
-}
-
 async function handleGoogleAuth(mode) {
-  if (isRunningInAndroidApk()) {
-    showToast("Use Email & Password in the APK — Google blocks web popups inside Android apps.");
-    return;
-  }
   try {
-    const result = await signInWithPopup(auth, googleProvider);
-    const fbUser = result.user;
+    let fbUser;
+
+    if (isRunningInAndroidApk()) {
+      const nativeAuth = window.Capacitor?.Plugins?.FirebaseAuthentication;
+      if (!nativeAuth) {
+        showToast("Native Google Sign-In plugin is not loaded in this APK build.");
+        return;
+      }
+
+      // 1. Open native Android Google account sheet
+      const nativeResult = await nativeAuth.signInWithGoogle();
+      const idToken = nativeResult?.credential?.idToken;
+      if (!idToken) {
+        showToast("Google sign-in did not return an ID token.");
+        return;
+      }
+
+      // 2. Sign into Firebase JS SDK so Firestore & session memory stay synced
+      const credential = GoogleAuthProvider.credential(idToken);
+      const userCred = await signInWithCredential(auth, credential);
+      fbUser = userCred.user;
+    } else {
+      const result = await signInWithPopup(auth, googleProvider);
+      fbUser = result.user;
+    }
+
     const existingProfile = await loadUserFromCloud(fbUser.uid);
 
     if (existingProfile) {
@@ -337,7 +354,6 @@ async function handleGoogleAuth(mode) {
     showToast(friendlyFirebaseError(err));
   }
 }
-
 /* =========================================================
    REGISTRATION WIZARD (6 STAGES)
    ========================================================= */

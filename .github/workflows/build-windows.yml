@@ -1,0 +1,57 @@
+name: Build Pearly Tracking Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Prepare Desktop Build Folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path pc-build | Out-Null
+          Copy-Item index.html, style.css, app.js, electron-main.js pc-build/
+          @'
+          {
+            "name": "pearly-tracking-desktop",
+            "version": "1.0.0",
+            "main": "electron-main.js",
+            "build": {
+              "appId": "com.pearlytracking.desktop",
+              "productName": "Pearly Tracking",
+              "win": {
+                "target": "portable"
+              }
+            }
+          }
+          '@ | Set-Content -Encoding UTF8 pc-build/package.json
+
+      - name: Install Electron & Package Portable EXE
+        working-directory: pc-build
+        run: |
+          npm install --save-dev electron electron-builder
+          npx electron-builder --win portable
+
+      - name: Rename Portable EXE
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path pc-build/dist -Filter *.exe | Select-Object -First 1
+          Copy-Item $exe.FullName -Destination PearlyTracking-Windows.exe
+
+      - name: Upload PearlyTracking-Windows.exe
+        uses: actions/upload-artifact@v7
+        with:
+          path: PearlyTracking-Windows.exe
+          archive: false
+          if-no-files-found: error

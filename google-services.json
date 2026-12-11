@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "495323665936",
+    "firebase_url": "https://pearly-tracking-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "pearly-tracking",
+    "storage_bucket": "pearly-tracking.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:495323665936:android:c29e72a713f8acd6fddc95",
+        "android_client_info": {
+          "package_name": "com.pearlytracking.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "495323665936-5ec1o16g9gs7210af9m1sa7jnhdellp8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCyuvNb7UAkhq-P1EgjrZO7WFpR9ZdbZAw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "495323665936-5ec1o16g9gs7210af9m1sa7jnhdellp8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
